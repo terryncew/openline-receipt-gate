@@ -487,3 +487,23 @@ Wallet is one part of a larger public stack. These are shipped in separate repos
 
 If you are new to OpenLine, start with the **[OpenLine Lite Start Here guide](https://github.com/terryncew/openline-lite/blob/main/START_HERE.md)**. You do not need to install the whole stack.
 
+
+## Related terms
+
+OpenLine uses its own vocabulary for these ideas. This section maps it to the standard authorization vocabulary so readers coming from that literature can find this work. The mappings are bridges, not claims that OpenLine implements those standards.
+
+- **Receiver-owned authorization** — the system receiving an agent's request decides what the agent may do, not the agent's vendor. In XACML 3.0 terms, the receiver acts as the policy enforcement point (PEP) and policy decision point (PDP) in front of the protected resource; in OAuth 2.0 (RFC 6749) terms, it acts as the resource server that enforces access to its own resources. The owner who grants authority and the receiver who enforces it are distinct parties.
+
+- **Delegated authority and portable authority** — what OpenLine calls a "mandate" is delegated authority: an owner delegates bounded authority to an agent, and the gate checks it before the protected function executes. Because mandates travel with the request, authority is portable across providers, in the capability / bearer-token family (macaroons, ZCAP-LD, GNAP, RFC 9635). Portability is not free: new authorizations stop immediately; in-flight tokens live to their 60s TTL by default. The gate checks portable mandates; the Wallet is the component that carries them.
+
+- **Signed action receipts** — the gate returns a signed decision record for each consequential request, including refusals. The receipt is signed by the receiver, recording its own decision. A signed receipt proves who attested to what and whether the record was altered; it does not prove the recorded event was true.
+
+- **MCP security** — the gate is a partial answer to two items in the OWASP MCP Top 10 (beta): MCP08 (lack of audit/telemetry), through per-call signed decision records, and MCP07 (insufficient authentication/authorisation), through the receiver re-checking the exact action before effect. It does not solve MCP03 (tool poisoning) or prompt injection: a poisoned tool that tricks the model into requesting a plausible, mandate-conforming action would pass the gate. OpenLine is not an MCP gateway: MCP is tool/context transport; OpenLine sits at the consequence boundary.
+
+- **Verifiable execution** — the gate's signed record sits at the boundary where the effect happens, so it addresses the consequence target, not the computation target. It does not provide verifiable computation, remote attestation, or proofs of execution.
+
+- **Tamper-evident audit trail and non-repudiation** — a collection of signed receipts is the artifact these terms would apply to: tamper-evidence (Schneier-Kelsey 1999; RFC 6962) means post-capture alteration is detectable, and non-repudiation (ISO/IEC 13888) means durable, third-party-verifiable evidence binding a named party to a decision. The tamper-evidence mechanism for OpenLine receipts is not documented in the audited record, and the full non-repudiation evidence lifecycle (certificate chain, revocation status at signing time, trusted timestamp) has not been demonstrated. Neither property is claimed as established here.
+
+- **Agent accountability** — receipts supply evidence that could support accountability (answerability to a forum with possible consequences), but a log alone is not accountability, and no forum has accepted OpenLine evidence in a dispute.
+
+Full treatment: White, Terrynce, "Receiver-Owned Authority for AI Agents: Portable Mandates, Receiver Enforcement, and Verifiable Receipts", Paper I v1.0, 2026-10-07. https://doi.org/10.5281/zenodo.23219814
